@@ -1,1 +1,1 @@
-# -stek-AI-
+# İstek-AI-
