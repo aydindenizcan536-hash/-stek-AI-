@@ -54,7 +54,7 @@ const server = http.createServer(async (request,response) => {
   }
 
   const requested = url.pathname === '/' ? '/index.html' : url.pathname;
-  const allowed = new Set(['/index.html','/styles.css','/app.js']);
+  const allowed = new Set(['/index.html','/styles.css','/app.js','/ogretmen.html','/ogretmen.js','/teacher-portal.css']);
   if (!allowed.has(requested)) {
     response.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});
     return response.end('Bulunamadı');

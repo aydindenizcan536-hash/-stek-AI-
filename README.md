@@ -19,11 +19,12 @@ Sunucu .env dosyasını git dışında tutar ve Groq API anahtarını tarayıcı
 - Okul e-postasının ad.soyad biçimindeki ilk iki bölümünden ekranda görünen ad. E-posta değeri saklanmaz ve Groq'a gönderilmez.
 - Sunum HTML dosyası, metin özeti ve zihin haritası indirme; sonuç kartını yazdırarak PDF'e dönüştürme.
 - Öğrenci bir çalışmayı kendi isteğiyle paylaşırsa aynı tarayıcıdaki örnek öğretmen alanında gösterme.
+- Ayrı bir öğretmen portalı adresi: /ogretmen.html. Portal yalnızca öğrencinin paylaşmayı seçtiği çalışmaları gösterir.
 - Ders görseliyle soru sorma. Görsel dosyası en fazla 5 MB'dır ve yalnızca Groq isteğine eklenir.
 
 ## Önizleme sınırları
 
-Bu sürümde gerçek okul girişi, sınıf yönetimi, bulut veritabanı veya farklı cihazlar arasında öğretmen-öğrenci eşleştirmesi yoktur. Öğretmen alanı yalnızca öğrencinin seçtiği paylaşımları aynı tarayıcıda gösteren bir örnektir. Özel sohbet geçmişi öğretmen alanına aktarılmaz.
+Bu sürümde gerçek okul girişi, sınıf yönetimi, bulut veritabanı veya farklı cihazlar arasında öğretmen-öğrenci eşleştirmesi yoktur. Ayrı öğretmen portalı yalnızca öğrencinin seçtiği paylaşımları aynı tarayıcıda gösteren bir örnektir. Özel sohbet geçmişi öğretmen alanına aktarılmaz.
 
 Groq görsel girdilerini anlayabilir, ancak bu proje gerçekçi fotoğraf üretmez. “Konu görseli” aracı indirilebilir bir SVG çizim taslağı oluşturur. Gerçek fotoğraf üretmek için ayrıca bir görsel üretim sağlayıcısı ve sunucu bağlantısı gerekir.
 
