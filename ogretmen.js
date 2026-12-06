@@ -27,21 +27,21 @@ function when(value) {
 }
 
 function contentPreview(work) {
-  if (work.body) return '<p>' + esc(work.body) + '</p>';
-  if (Array.isArray(work.takeaways) && work.takeaways.length) {
-    return '<ul>' + work.takeaways.map((item) => '<li>' + esc(item) + '</li>').join('') + '</ul>';
-  }
-  if (Array.isArray(work.slides) && work.slides.length) {
+  if (work.mode === 'slides' && Array.isArray(work.slides) && work.slides.length) {
     return '<div class="shared-slides">' + work.slides.map((slide,index) =>
       '<div class="shared-slide"><small>SLAYT ' + String(index + 1).padStart(2,'0') + '</small><strong>' + esc(slide.title || 'Başlık') + '</strong><ul>' + (Array.isArray(slide.points) ? slide.points : []).map((point) => '<li>' + esc(point) + '</li>').join('') + '</ul></div>'
     ).join('') + '</div>';
   }
-  if (work.mindmap && Array.isArray(work.mindmap.branches)) {
+  if (work.mode === 'mindmap' && work.mindmap && Array.isArray(work.mindmap.branches)) {
     return '<div class="shared-map"><div class="shared-map-center">' + esc(work.mindmap.center || work.title) + '</div><div class="shared-map-branches">' + work.mindmap.branches.map((branch) =>
       '<div><strong>' + esc(branch.title || 'Fikir') + '</strong><span>' + esc((branch.children || []).join(' · ')) + '</span></div>'
     ).join('') + '</div></div>';
   }
-  if (work.visual_prompt) return '<p>' + esc(work.visual_prompt) + '</p>';
+  if (work.mode === 'visual' && work.visual_prompt) return '<p>' + esc(work.visual_prompt) + '</p>';
+  if (work.body) return '<p>' + esc(work.body) + '</p>';
+  if (Array.isArray(work.takeaways) && work.takeaways.length) {
+    return '<ul>' + work.takeaways.map((item) => '<li>' + esc(item) + '</li>').join('') + '</ul>';
+  }
   return '<p class="empty-shared-content">Bu paylaşımda görüntülenecek metin yok.</p>';
 }
 
