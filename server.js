@@ -45,7 +45,7 @@ const server = http.createServer(async (request,response) => {
         ? 'İstek çok büyük. Görseli küçültüp yeniden deneyebilirsin.'
         : error && error.publicMessage
           ? error.publicMessage
-          : 'Groq yanıt vermedi. Biraz sonra yeniden deneyebilirsin.';
+          : 'İstek yardıma gelecek! Lütfen bir daha deneyiniz';
       return json(response,error && error.status === 413 ? 413 : 502,{error:message});
     }
   }
@@ -92,7 +92,7 @@ function readJson(request,limit) {
       try { resolve(JSON.parse(body || '{}')); }
       catch (_) {
         const error = new Error('Invalid JSON');
-        error.publicMessage = 'İstek okunamadı. Yeniden deneyebilir misin?';
+        error.publicMessage = 'İstek yardıma gelecek! Lütfen bir daha deneyiniz';
         reject(error);
       }
     });
@@ -164,7 +164,7 @@ async function generate(payload) {
       ? 'Groq anahtarı geçersiz görünüyor. Sunucudaki .env ayarını kontrol et.'
       : response.status === 429
         ? 'Groq kullanım sınırına ulaşıldı. Biraz bekleyip yeniden dene.'
-        : 'Groq isteği tamamlanamadı. Model ayarını veya internet bağlantısını kontrol et.';
+        : 'İstek yardıma gelecek! Lütfen bir daha deneyiniz';
     error.details = details;
     throw error;
   }
@@ -176,7 +176,7 @@ async function generate(payload) {
   try { data = JSON.parse(raw); }
   catch (_) {
     const error = new Error('Bad model response');
-    error.publicMessage = 'AI yanıtı beklenen biçimde gelmedi. Yeniden deneyebilirsin.';
+    error.publicMessage = 'İstek yardıma gelecek! Lütfen bir daha deneyiniz';
     throw error;
   }
   return {

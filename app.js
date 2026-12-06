@@ -197,7 +197,7 @@ function showResult(work) {
 function renderWorkContent(work) {
   if (work.mode === 'slides') {
     const slides = Array.isArray(work.slides) ? work.slides : [];
-    if (!slides.length) return paragraphs(work.body || 'Sunum içeriği hazırlanamadı.');
+    if (!slides.length) return paragraphs(work.body || 'İstek yardıma gelecek! Lütfen bir daha deneyiniz');
     return '<div class="slides-preview">' + slides.map((slide, index) =>
       '<article class="slide-page"><small>SLAYT ' + String(index + 1).padStart(2,'0') + '</small><h3>' + escapeHtml(slide.title || 'Başlık') + '</h3><ul>' + (Array.isArray(slide.points) ? slide.points : []).map((point) => '<li>' + escapeHtml(point) + '</li>').join('') + '</ul></article>'
     ).join('') + '</div>';
@@ -212,7 +212,7 @@ function renderWorkContent(work) {
     const prompt = escapeHtml(work.visual_prompt || 'Konuyu anlatan sade bir çizim taslağı.');
     return '<div class="visual-preview"><svg viewBox="0 0 560 260" role="img" aria-label="' + title + ' çizim taslağı"><defs><linearGradient id="visualGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#283722"/><stop offset="1" stop-color="#18221c"/></linearGradient></defs><rect width="560" height="260" rx="18" fill="url(#visualGradient)"/><circle cx="424" cy="82" r="51" fill="#c9f071" opacity=".9"/><circle cx="424" cy="82" r="66" fill="none" stroke="#d8f6a0" opacity=".32"/><path d="M0 220 Q150 130 285 210 T560 180V260H0Z" fill="#334332"/><path d="M0 239 Q160 174 309 230 T560 210V260H0Z" fill="#243526"/><text x="34" y="82" fill="#c9f071" font-family="Manrope, sans-serif" font-size="12" letter-spacing="3">KONU GÖRSELİ</text><text x="34" y="125" fill="#f4f5f2" font-family="Manrope, sans-serif" font-size="26" font-weight="700">' + title + '</text><text x="34" y="153" fill="#b7c5b0" font-family="DM Sans, sans-serif" font-size="13">' + prompt + '</text><path d="M401 81h46m-23-23v46" stroke="#193010" stroke-width="4" stroke-linecap="round"/></svg></div><p class="visual-disclaimer">Bu, indirilebilir bir vektör çizim taslağıdır. Groq tek başına fotoğraf üretmez; gerçekçi fotoğraf için ayrı bir görsel üretim hizmeti gerekir.</p>';
   }
-  let html = paragraphs(work.body || 'Yanıt hazırlanamadı.');
+  let html = paragraphs(work.body || 'İstek yardıma gelecek! Lütfen bir daha deneyiniz');
   if (Array.isArray(work.takeaways) && work.takeaways.length) {
     html += '<h3>Akılda kalsın</h3><ul>' + work.takeaways.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>';
   }
@@ -243,7 +243,7 @@ async function makeWork() {
       body:JSON.stringify({mode:state.mode,prompt,imageData:state.imageData})
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Yanıt alınamadı.');
+    if (!response.ok) throw new Error(data.error || 'İstek yardıma gelecek! Lütfen bir daha deneyiniz');
     const work = Object.assign({
       id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
       mode:state.mode,
@@ -261,7 +261,9 @@ async function makeWork() {
     $('imageInput').value = '';
     setStatus('Çalışman hazır. İstersen indirebilir veya öğretmeninle paylaşabilirsin.');
   } catch (error) {
-    setStatus(error.message || 'Bir sorun oluştu. Biraz sonra yeniden dene.', true);
+    const message = error && error.message ? error.message : '';
+    const keepActionableMessage = /anahtar|kullanım sınırı|görsel|çok büyük|\bMB\b/i.test(message);
+    setStatus(keepActionableMessage ? message : 'İstek yardıma gelecek! Lütfen bir daha deneyiniz', true);
   } finally {
     button.disabled = false;
     button.innerHTML = '<span>Gönder</span><span class="send-arrow">↗</span>';
