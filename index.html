@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0e">
+  <meta name="description" content="İstek AI — öğrenmek için sade bir yardımcı.">
+  <title>İstek AI — Öğrenmeye hazır mısın?</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="İstek AI ana sayfa" data-page="home">
+        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+        <span>istek<span class="brand-light">ai</span></span>
+      </a>
+      <div class="side-label">ÇALIŞMA ALANI</div>
+      <nav class="side-nav" aria-label="Ana menü">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Yeni çalışma</span></button>
+        <button class="nav-item" data-page="library"><span class="nav-icon">▤</span><span>Çalışmalarım</span><span class="nav-count" id="libraryCount">0</span></button>
+        <button class="nav-item" data-page="teacher"><span class="nav-icon">♧</span><span>Öğretmen alanı</span><span class="nav-dot"></span></button>
+      </nav>
+      <div class="side-label side-label-tools">HIZLI BAŞLANGIÇ</div>
+      <div class="quick-list">
+        <button class="quick-link" data-mode="explain"><span class="quick-emoji purple">✳</span>Bir konuyu öğren</button>
+        <button class="quick-link" data-mode="summary"><span class="quick-emoji blue">≡</span>Özet çıkar</button>
+        <button class="quick-link" data-mode="slides"><span class="quick-emoji orange">▧</span>Sunum hazırla</button>
+        <button class="quick-link" data-mode="mindmap"><span class="quick-emoji green">⌘</span>Zihin haritası</button>
+      </div>
+      <div class="sidebar-spacer"></div>
+      <div class="privacy-mini"><span class="privacy-icon">◇</span><span>Güvenli öğrenme alanı<br><small>Özel çalışmaların sana ait.</small></span></div>
+      <button class="nav-item settings-link" data-page="settings"><span class="nav-icon">⚙</span><span>Ayarlar</span></button>
+      <div class="account-row">
+        <div class="avatar" id="sideAvatar">A</div>
+        <div class="account-copy"><strong id="sideName">Aydın</strong><span>Öğrenci hesabı · önizleme</span></div>
+        <button class="more-button" data-page="settings" aria-label="Ayarları aç">···</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="crumb"><span class="crumb-muted">Çalışma alanı</span><span class="crumb-sep">/</span><span id="pageCrumb">Yeni çalışma</span></div>
+        <div class="top-actions">
+          <span class="demo-pill"><i></i> Önizleme modu</span>
+          <button class="icon-button" data-page="settings" aria-label="Ayarlar">⚙</button>
+          <button class="avatar avatar-small" id="topAvatar" data-page="settings" aria-label="Profil ayarları">A</button>
+        </div>
+      </header>
+
+      <section class="page-view" id="homePage">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow"><span class="sparkle">✦</span> MERAK ET, ÖĞREN, ÜRET</div>
+            <h1>Selam <span id="welcomeName">Aydın</span>,<br><span class="muted-heading">bugün ne keşfedelim?</span></h1>
+            <p class="welcome-copy">Aklındaki soruyu yaz. Birlikte adım adım anlayalım.</p>
+          </div>
+          <div class="today-card"><div class="today-sun">✦</div><div><span>Bugünün hatırlatması</span><strong>Her soru, öğrenmenin<br>güzel bir başlangıcıdır.</strong></div></div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="primary-column">
+            <div class="composer-card">
+              <div class="composer-top"><div class="composer-label"><span class="mini-spark">✦</span> İstek AI'ya sor</div><span class="safe-label"><span>●</span> Güvenli çalışma alanı</span></div>
+              <textarea id="promptInput" rows="3" placeholder="Bir konuyu anlat, merak ettiğin şeyi sor..."></textarea>
+              <div class="attachment-preview" id="attachmentPreview" hidden></div>
+              <div class="composer-bottom">
+                <div class="composer-tools">
+                  <button class="tool-button" id="attachImage"><span>＋</span> Görsel ekle</button>
+                  <input type="file" id="imageInput" accept="image/*" hidden>
+                  <span class="tool-divider"></span>
+                  <span class="tool-hint" id="modeLabel">Konu anlatımı</span>
+                </div>
+                <button class="send-button" id="sendButton"><span>Gönder</span><span class="send-arrow">↗</span></button>
+              </div>
+              <div class="privacy-note">Gönderdiğin soru ve görsel Groq'a iletilir. Ad, okul numarası veya kişisel bilgi ekleme.</div>
+            </div>
+
+            <div class="section-heading"><div><span class="section-kicker">İŞİNİ KOLAYLAŞTIR</span><h2>Nasıl yardımcı olayım?</h2></div><span class="section-hint">Bir araç seç</span></div>
+            <div class="tool-grid">
+              <button class="feature-card" data-mode="summary"><span class="feature-icon icon-lilac">≡</span><span class="feature-title">Kısa bir özet</span><span class="feature-desc">Önemli noktaları kolayca gör.</span><span class="feature-arrow">↗</span></button>
+              <button class="feature-card" data-mode="slides"><span class="feature-icon icon-peach">▧</span><span class="feature-title">Sunum taslağı</span><span class="feature-desc">Konunu slaytlara dönüştür.</span><span class="feature-arrow">↗</span></button>
+              <button class="feature-card" data-mode="mindmap"><span class="feature-icon icon-mint">⌘</span><span class="feature-title">Zihin haritası</span><span class="feature-desc">Fikirleri bir arada gör.</span><span class="feature-arrow">↗</span></button>
+              <button class="feature-card" data-mode="visual"><span class="feature-icon icon-sky">✧</span><span class="feature-title">Konu görseli</span><span class="feature-desc">İndirilebilir çizim taslağı hazırla.</span><span class="feature-arrow">↗</span></button>
+            </div>
+
+            <div class="result-card" id="resultCard" hidden>
+              <div class="result-top"><div><span class="section-kicker" id="resultKicker">YENİ ÇALIŞMA</span><h2 id="resultTitle">Çalışman hazır</h2></div><div class="result-actions"><button class="text-button" id="shareButton">↗ Öğretmenimle paylaş</button><button class="icon-button subtle" id="downloadButton" title="İndir">↓</button></div></div>
+              <div class="result-content" id="resultContent"></div>
+              <div class="result-footer" id="resultFooter"><span>✦ Adım adım öğrenmeye devam et.</span><button class="text-button" id="pdfButton">PDF olarak yazdır ↗</button></div>
+            </div>
+            <div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
+          </div>
+
+          <aside class="secondary-column">
+            <div class="study-card">
+              <div class="study-top"><span class="study-icon">✦</span><span class="study-tag">BUGÜNÜN FİKRİ</span></div>
+              <h3>Öğrenmek,<br>keşfetmeye<br>devam etmektir.</h3>
+              <p>Her şeyi bir anda bilmek zorunda değilsin. Küçük adımlar da ilerlemedir.</p>
+              <div class="study-ornament"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+            <div class="recent-card">
+              <div class="recent-head"><div><span class="section-kicker">SON ÇALIŞMALAR</span><h3>Çalışmalarım</h3></div><button class="text-button" data-page="library">Tümü ↗</button></div>
+              <div id="recentList" class="recent-list"><div class="empty-recent"><span>✧</span><p>Henüz çalışman yok.<br>İlk sorunu sorarak başlayabilirsin.</p></div></div>
+            </div>
+            <div class="kind-note"><span>☼</span><p><strong>Küçük bir not</strong><br>AI bazen hata yapabilir. Önemli bilgileri ders notlarınla karşılaştır.</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page-view alternate-page" id="libraryPage" hidden>
+        <div class="page-title-row"><div><div class="eyebrow">DÜŞÜNCELERİN BURADA</div><h1>Çalışmalarım</h1><p>Bu tarayıcıda kaydettiğin çalışmalar.</p></div><button class="primary-button" data-page="home">＋ Yeni çalışma</button></div>
+        <div class="library-grid" id="libraryGrid"></div>
+      </section>
+
+      <section class="page-view alternate-page" id="teacherPage" hidden>
+        <div class="teacher-banner"><div><div class="eyebrow">ÖĞRETMEN ALANI · ÖRNEK GÖRÜNÜM</div><h1>Paylaşılan çalışmalar</h1><p>Öğretmen, yalnızca öğrencinin paylaşmayı seçtiği çalışmaları görebilir.</p></div><div class="teacher-mark">▤</div></div>
+        <div class="privacy-banner"><span>◇</span><p><strong>Gizlilik açık.</strong> Özel sohbetler ve taslaklar görünmez. Buradaki öğrenci paylaşımları yalnızca bu tarayıcıdaki önizlemeye aittir; gerçek okul hesabı veya ortak veritabanı bağlı değildir.</p></div>
+        <div class="teacher-metrics"><div><span>PAYLAŞILAN ÇALIŞMA</span><strong id="sharedCount">0</strong></div><div><span>GÖRÜNÜRLÜK</span><strong>Öğrenci seçimi</strong></div><div><span>ÖRNEK DURUM</span><strong>Önizleme</strong></div></div>
+        <div class="section-heading teacher-list-heading"><div><span class="section-kicker">ÖĞRENCİLERİN SEÇTİĞİ</span><h2>Paylaşılanlar</h2></div><span class="section-hint">Özel sohbetler görüntülenmez</span></div>
+        <div class="shared-list" id="sharedList"></div>
+      </section>
+
+      <section class="page-view alternate-page" id="settingsPage" hidden>
+        <div class="page-title-row"><div><div class="eyebrow">SANA GÖRE DÜZENLE</div><h1>Ayarlar</h1><p>Görünümünü kişiselleştir. Fotoğrafların bu tarayıcıda kalır.</p></div></div>
+        <div class="settings-layout">
+          <div class="settings-main">
+            <div class="settings-card"><div class="settings-heading"><div><h2>Profil</h2><p>Bu önizleme hesabı cihazında kalır.</p></div><div class="avatar profile-preview" id="profilePreview">A</div></div>
+              <label class="field-label" for="profileEmail">Okul e-postası</label><input class="field-input" id="profileEmail" type="email" placeholder="ad.soyad@istek.k12.tr" autocomplete="off">
+              <div class="field-help">İlk iki bölüm görünen ad olarak kullanılır. E-posta kaydedilmez ve Groq'a gönderilmez.</div>
+              <div class="profile-name-preview">Görünen ad <strong id="namePreview">Aydın</strong></div>
+              <div class="upload-row"><label class="upload-button" for="avatarInput">＋ Profil fotoğrafı seç</label><input type="file" id="avatarInput" accept="image/*" hidden><button class="text-button danger-text" id="removeAvatar">Fotoğrafı kaldır</button></div>
+            </div>
+            <div class="settings-card"><div class="settings-heading"><div><h2>Görünüm</h2><p>Okuma alanını kendine göre seç.</p></div><span class="settings-icon">◐</span></div>
+              <div class="option-label">Tema</div><div class="theme-options"><button class="theme-choice selected" data-theme="dark"><span class="theme-swatch swatch-dark"></span><span>Koyu</span><small>Varsayılan</small></button><button class="theme-choice" data-theme="light"><span class="theme-swatch swatch-light"></span><span>Açık</span><small>Aydınlık alan</small></button><button class="theme-choice" data-theme="mono"><span class="theme-swatch swatch-mono"></span><span>Siyah beyaz</span><small>Sade kontrast</small></button></div>
+              <div class="option-label background-label">Arka plan resmi</div><div class="background-actions"><label class="upload-button" for="backgroundInput">＋ Resim seç</label><input type="file" id="backgroundInput" accept="image/*" hidden><button class="text-button danger-text" id="removeBackground">Arka planı kaldır</button></div>
+              <div class="field-help">Resim yalnızca cihazındaki tarayıcıda saklanır. Varsayılan arka plan siyahtır.</div>
+            </div>
+            <div class="settings-card settings-privacy"><div class="settings-heading"><div><h2>Gizlilik ve AI</h2><p>Önizleme sınırlamaları</p></div><span class="privacy-icon large">◇</span></div>
+              <div class="privacy-item"><span>01</span><p>Groq API anahtarı yalnızca sunucuda tutulur. Tarayıcı koduna veya GitHub deposuna eklenmez.</p></div>
+              <div class="privacy-item"><span>02</span><p>Öğretmen alanında yalnızca öğrencinin paylaşmayı seçtiği içerik görünür. Otomatik etkinlik takibi yoktur.</p></div>
+              <div class="privacy-item"><span>03</span><p>Bu proje önizlemesinde gerçek okul girişi veya ortak veri deposu bulunmaz.</p></div>
+            </div>
+          </div>
+          <aside class="settings-side"><div class="side-info-card"><span>✦</span><h3>Öğrenme sana özel.</h3><p>Görünüşünü istediğin zaman değiştirebilirsin. Profil ve tema ayarları bu cihazın tarayıcısında saklanır.</p></div><div class="side-info-card soft-card"><span>☼</span><h3>Merak etmeye devam et.</h3><p>Güzel sorular, yeni keşiflerin kapısını açar.</p></div></aside>
+        </div>
+      </section>
+
+      <footer class="app-footer"><span>istek<span class="brand-light">ai</span> <i>·</i> Öğrenmek için yanında.</span><span>Önizleme sürümü <i>·</i> Groq ile desteklenir</span></footer>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
