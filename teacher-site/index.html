@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d15">
+  <meta name="description" content="İstek AI öğretmen portalı. Öğrenci hesap girişlerini güvenli biçimde görüntüleyin.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Öğretmen Portalı · İstek AI</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="teacher-portal.css">
+  <link rel="stylesheet" href="modern.css">
+</head>
+<body class="teacher-body">
+  <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="bolt-mark">ϟ</span><span>İstek <b>AI</b></span><i>ÖĞRETMEN</i></div>
+      <div class="auth-mascot" aria-hidden="true"><svg viewBox="0 0 88 88"><rect x="17" y="20" width="54" height="48" rx="17"/><path d="M44 9v11M34 42h.5M54 42h.5M35 54q9 8 18 0"/><circle cx="44" cy="14" r="4"/><path d="m47 25-9 15h10l-7 12"/></svg></div>
+      <p class="auth-eyebrow">YETKİLİ ERİŞİM</p>
+      <h1 id="authTitle">Öğretmen girişi</h1>
+      <p class="auth-copy">Bu site yalnızca okul yönetimi tarafından yetkilendirilmiş öğretmen hesaplarına açıktır.</p>
+      <form id="authForm" class="auth-form">
+        <label for="authEmail">Okul e-postası</label>
+        <input id="authEmail" type="email" autocomplete="username" placeholder="ad.soyad@istek.k12.tr" required>
+        <label for="authPassword">Şifre</label>
+        <input id="authPassword" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="Şifren" required>
+        <button class="auth-submit" id="authSubmit" type="submit">Giriş yap <span>→</span></button>
+        <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+      </form>
+      <button class="auth-switch" id="authSwitch" type="button">İlk kez mi? Yetkili öğretmen hesabı oluştur</button>
+      <p class="auth-privacy">Öğretmen hesabı açmak için okul yöneticisinin e-posta adresini yetkilendirmesi gerekir.</p>
+    </div>
+  </section>
+
+  <div class="teacher-app" id="appShell" hidden>
+    <header class="teacher-topbar">
+      <a class="teacher-brand" href="/" aria-label="İstek AI öğretmen portalı ana sayfa"><span class="brand-mark">ϟ</span><span>İstek <b>AI</b></span><i>ÖĞRETMEN PORTALI</i></a>
+      <div class="teacher-actions"><span class="secure-pill"><i></i> Güvenli oturum</span><span id="teacherIdentity" class="teacher-identity">Öğretmen</span><button id="logoutButton" class="logout-button" type="button">Çıkış</button></div>
+    </header>
+
+    <main class="teacher-content">
+      <section class="teacher-hero">
+        <div class="teacher-hero-copy"><span class="eyebrow"><i>ϟ</i> OKUL HESAPLARI</span><h1>Öğrenci girişleri</h1><p>İstek AI öğrenci sitesine hangi okul hesaplarının ve ne zaman giriş yaptığını görüntüleyin.</p></div>
+        <div class="teacher-bot" aria-hidden="true"><div class="bot-halo"></div><svg viewBox="0 0 88 88"><rect x="17" y="20" width="54" height="48" rx="17"/><path d="M44 9v11M34 42h.5M54 42h.5M35 54q9 8 18 0"/><circle cx="44" cy="14" r="4"/><path d="m47 25-9 15h10l-7 12"/></svg><span>✦</span></div>
+      </section>
+
+      <section class="teacher-notice"><span class="notice-lock">◇</span><p><strong>Yalnızca giriş bilgileri.</strong> Bu panel okul e-postasını ve giriş saatlerini gösterir. Şifreler, sorular, görseller ve öğrenci çalışmaları burada tutulmaz.</p></section>
+
+      <section class="teacher-stats" aria-label="Giriş özeti">
+        <article class="teacher-stat"><span class="stat-icon blue">♧</span><div><small>ÖĞRENCİ HESABI</small><strong id="studentCount">—</strong><span>Kayıtlı hesap</span></div></article>
+        <article class="teacher-stat"><span class="stat-icon violet">◷</span><div><small>BUGÜN GİRİŞ YAPAN</small><strong id="todayCount">—</strong><span>Son 24 saat</span></div></article>
+        <article class="teacher-stat"><span class="stat-icon aqua">↻</span><div><small>SON GİRİŞ</small><strong id="latestLogin">—</strong><span id="latestStudent">Henüz giriş yok</span></div></article>
+      </section>
+
+      <section class="teacher-grid">
+        <article class="panel students-panel">
+          <div class="panel-heading"><div><span class="section-kicker">HESAPLAR</span><h2>Öğrenci listesi</h2></div><button id="refreshButton" class="refresh-button" type="button"><span>↻</span> Yenile</button></div>
+          <label class="search-box"><span>⌕</span><input id="studentSearch" type="search" placeholder="İsim veya okul e-postasıyla ara" aria-label="Öğrenci ara"></label>
+          <div class="table-wrap"><table><thead><tr><th>ÖĞRENCİ</th><th>OKUL E-POSTASI</th><th>SON GİRİŞ</th><th>TOPLAM</th></tr></thead><tbody id="studentRows"><tr><td colspan="4" class="table-empty">Giriş bilgileri yükleniyor…</td></tr></tbody></table></div>
+          <p class="table-footnote">E-posta adresleri okul hesaplarından alınır. Şifreler hiçbir zaman bu listede gösterilmez.</p>
+        </article>
+        <aside class="panel recent-panel"><div class="panel-heading"><div><span class="section-kicker">SON HAREKETLER</span><h2>Giriş geçmişi</h2></div><span class="live-dot">GÜNCEL</span></div><div class="login-timeline" id="loginTimeline"><p class="table-empty">Giriş bilgileri yükleniyor…</p></div></aside>
+      </section>
+
+      <footer class="teacher-footer"><span><b class="footer-bolt">ϟ</b> İstek AI · Öğretmen Portalı</span><span>Bu site öğrenci sitesinden ayrı çalışır.</span></footer>
+    </main>
+  </div>
+
+  <script src="config.js" defer></script>
+  <script>window.ISTEK_EXPECTED_ROLE='teacher';</script>
+  <script src="auth.js" defer></script>
+  <script src="teacher-portal.js" defer></script>
+</body>
+</html>

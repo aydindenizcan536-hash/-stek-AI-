@@ -1,16 +1,15 @@
-const STORE_KEY = 'istek-ai-preview-v1';
+const STORE_KEY = 'istek-ai-student-v2';
 const state = {
   mode: 'explain',
   current: null,
   imageData: null,
   imageName: '',
   email: '',
-  name: 'Aydın',
+  name: 'Öğrenci',
   theme: 'dark',
   avatar: '',
   background: '',
   works: [],
-  shared: []
 };
 
 const labels = {
@@ -26,25 +25,25 @@ const safeText = (value) => String(value == null ? '' : value);
 
 function readStore() {
   try {
-    const data = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    const accountId = window.IstekAuth && window.IstekAuth.currentUser ? window.IstekAuth.currentUser.id : 'guest';
+    const data = JSON.parse(localStorage.getItem(STORE_KEY + ':' + accountId) || '{}');
     state.name = data.name || state.name;
     state.theme = data.theme || state.theme;
     state.avatar = data.avatar || '';
     state.background = data.background || '';
     state.works = Array.isArray(data.works) ? data.works : [];
-    state.shared = Array.isArray(data.shared) ? data.shared : [];
   } catch (_) {}
 }
 
 function writeStore() {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({
+    const accountId = window.IstekAuth && window.IstekAuth.currentUser ? window.IstekAuth.currentUser.id : 'guest';
+    localStorage.setItem(STORE_KEY + ':' + accountId, JSON.stringify({
       name: state.name,
       theme: state.theme,
       avatar: state.avatar,
       background: state.background,
-      works: state.works.slice(0, 30),
-      shared: state.shared.slice(0, 30)
+      works: state.works.slice(0, 30)
     }));
   } catch (_) {
     setStatus('Bu cihazda yer kalmadı. Profil fotoğrafını veya arka plan resmini küçültüp yeniden deneyebilirsin.', true);
@@ -58,7 +57,7 @@ function titleCase(part) {
 function nameFromEmail(value) {
   const localPart = safeText(value).trim().toLocaleLowerCase('tr-TR').split('@')[0];
   const pieces = localPart.split(/[._-]+/).filter(Boolean);
-  if (pieces.length < 2) return pieces.length ? titleCase(pieces[0]) : 'Aydın';
+  if (pieces.length < 2) return pieces.length ? titleCase(pieces[0]) : 'Öğrenci';
   return titleCase(pieces[0]) + ' ' + titleCase(pieces[1]);
 }
 
@@ -84,10 +83,13 @@ function applyProfile() {
     button.classList.toggle('selected', button.dataset.theme === state.theme);
   });
   if (state.background) {
-    document.querySelector('.main-area').style.backgroundImage =
-      'linear-gradient(rgba(8,10,14,.94),rgba(8,10,14,.96)),url("' + state.background + '")';
+    const overlay = state.theme === 'light'
+      ? 'linear-gradient(rgba(245,248,252,.91),rgba(245,248,252,.95))'
+      : 'linear-gradient(rgba(8,13,21,.91),rgba(8,13,21,.95))';
+    document.querySelector('.main-area').style.setProperty('background-image',
+      overlay + ',url("' + state.background + '")', 'important');
   } else {
-    document.querySelector('.main-area').style.backgroundImage = '';
+    document.querySelector('.main-area').style.removeProperty('background-image');
   }
 }
 
@@ -98,17 +100,16 @@ function setStatus(message, isError) {
 }
 
 function setPage(page) {
-  const pages = ['home', 'library', 'teacher', 'settings'];
+  const pages = ['home', 'library', 'settings'];
   pages.forEach((name) => {
     $(name + 'Page').hidden = name !== page;
   });
   document.querySelectorAll('.nav-item[data-page]').forEach((button) => {
     button.classList.toggle('active', button.dataset.page === page);
   });
-  const titles = {home:'Yeni çalışma',library:'Çalışmalarım',teacher:'Öğretmen alanı',settings:'Ayarlar'};
+  const titles = {home:'Yeni çalışma',library:'Çalışmalarım',settings:'Ayarlar'};
   $('pageCrumb').textContent = titles[page] || 'Yeni çalışma';
   if (page === 'library') renderLibrary();
-  if (page === 'teacher') renderTeacher();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -162,18 +163,6 @@ function renderLibrary() {
   }));
 }
 
-function renderTeacher() {
-  $('sharedCount').textContent = state.shared.length;
-  const list = $('sharedList');
-  if (!state.shared.length) {
-    list.innerHTML = '<div class="empty-library">◇<br><br>Henüz paylaşılmış çalışma yok.<br>Bir çalışmanın içinden “Öğretmenimle paylaş” seçebilirsin.</div>';
-    return;
-  }
-  list.innerHTML = state.shared.map((work) =>
-    '<article class="shared-card"><div class="shared-icon">▤</div><div class="shared-copy"><strong>' + escapeHtml(work.title) + '</strong><span>' + escapeHtml(work.studentName || 'Öğrenci') + ' · ' + escapeHtml(labels[work.mode] || 'Çalışma') + ' · ' + escapeHtml(formatTime(work.sharedAt || work.createdAt)) + '</span></div><span class="shared-badge">Öğrenci paylaştı</span></article>'
-  ).join('');
-}
-
 function escapeHtml(value) {
   return safeText(value).replace(/[&<>"']/g, (char) => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -189,7 +178,6 @@ function showResult(work) {
   $('resultCard').hidden = false;
   $('resultKicker').textContent = (labels[work.mode] || 'ÇALIŞMA').toLocaleUpperCase('tr-TR');
   $('resultTitle').textContent = work.title || 'Çalışman hazır';
-  $('shareButton').textContent = state.shared.some((item) => item.id === work.id) ? '✓ Öğretmenimle paylaşıldı' : '↗ Öğretmenimle paylaş';
   $('resultContent').innerHTML = renderWorkContent(work);
   $('resultCard').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -237,7 +225,7 @@ async function makeWork() {
   button.innerHTML = '<span>Hazırlanıyor</span><span class="send-arrow">…</span>';
   setStatus('Düşünüyorum…');
   try {
-    const response = await fetch('/api/generate', {
+    const response = await window.IstekAuth.request('/api/generate', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({mode:state.mode,prompt,imageData:state.imageData})
@@ -259,7 +247,7 @@ async function makeWork() {
     $('attachmentPreview').hidden = true;
     $('attachmentPreview').textContent = '';
     $('imageInput').value = '';
-    setStatus('Çalışman hazır. İstersen indirebilir veya öğretmeninle paylaşabilirsin.');
+    setStatus('Çalışman bu cihazdaki hesabına kaydedildi.');
   } catch (error) {
     const message = error && error.message ? error.message : '';
     const keepActionableMessage = /anahtar|kullanım sınırı|görsel|çok büyük|\bMB\b/i.test(message);
@@ -268,22 +256,6 @@ async function makeWork() {
     button.disabled = false;
     button.innerHTML = '<span>Gönder</span><span class="send-arrow">↗</span>';
   }
-}
-
-function shareCurrent() {
-  if (!state.current) return;
-  if (state.shared.some((item) => item.id === state.current.id)) {
-    setStatus('Bu çalışma öğretmen alanında zaten paylaşılıyor.');
-    return;
-  }
-  const shared = Object.assign({}, state.current, {
-    studentName:state.name,
-    sharedAt:new Date().toISOString()
-  });
-  state.shared = [shared].concat(state.shared).slice(0,30);
-  writeStore();
-  $('shareButton').textContent = '✓ Öğretmenimle paylaşıldı';
-  setStatus('Paylaşım yalnızca bu tarayıcıdaki öğretmen önizlemesinde görünür.');
 }
 
 function downloadCurrent() {
@@ -354,7 +326,7 @@ function initEvents() {
   document.querySelectorAll('[data-page]').forEach((button) => button.addEventListener('click', () => setPage(button.dataset.page)));
   document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => {
     setMode(button.dataset.mode);
-    if (!['home','library','teacher','settings'].includes(button.dataset.page || '')) setPage('home');
+    if (!['home','library','settings'].includes(button.dataset.page || '')) setPage('home');
   }));
   $('sendButton').addEventListener('click', makeWork);
   $('promptInput').addEventListener('keydown', (event) => {
@@ -369,25 +341,12 @@ function initEvents() {
     preview.hidden = false;
     setStatus('Görsel yalnızca sorunu yanıtlamak için Groq isteğine eklenir.');
   }));
-  $('shareButton').addEventListener('click', shareCurrent);
   $('downloadButton').addEventListener('click', downloadCurrent);
   $('pdfButton').addEventListener('click', () => {
     if (!state.current) return;
     document.title = fileName(state.current.title) + '-istek-ai';
     window.print();
     setTimeout(() => { document.title = 'İstek AI — Öğrenmeye hazır mısın?'; }, 1000);
-  });
-  $('profileEmail').addEventListener('input', () => {
-    state.email = $('profileEmail').value;
-    state.name = nameFromEmail(state.email);
-    $('namePreview').textContent = state.name;
-    $('sideName').textContent = state.name;
-    $('welcomeName').textContent = state.name.split(' ')[0] || 'Öğrenci';
-    $('sideAvatar').textContent = state.name.charAt(0).toLocaleUpperCase('tr-TR');
-    $('topAvatar').textContent = state.name.charAt(0).toLocaleUpperCase('tr-TR');
-    $('profilePreview').textContent = state.name.charAt(0).toLocaleUpperCase('tr-TR');
-    if (state.avatar) applyProfile();
-    writeStore();
   });
   document.querySelectorAll('.theme-choice').forEach((button) => button.addEventListener('click', () => {
     state.theme = button.dataset.theme;
@@ -422,3 +381,16 @@ readStore();
 applyProfile();
 initEvents();
 renderRecent();
+
+function applyAccount(user) {
+  if (!user || user.role !== 'student') return;
+  state.email = user.email;
+  readStore();
+  state.name = nameFromEmail(user.email);
+  $('profileEmail').value = user.email;
+  applyProfile();
+  renderRecent();
+}
+
+window.addEventListener('istek-auth-change', (event) => applyAccount(event.detail));
+window.IstekAuth.ready.then((user) => { if (user) applyAccount(user); });

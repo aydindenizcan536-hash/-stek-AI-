@@ -1,8 +1,8 @@
 {
-  "name": "istek-ai-learning-preview",
-  "version": "0.1.0",
+  "name": "istek-ai-platform",
+  "version": "1.0.0",
   "private": true,
-  "description": "İstek AI öğrenci öğrenme alanı önizlemesi",
+  "description": "İstek AI öğrenci sitesi ve ayrı öğretmen giriş portalı",
   "scripts": {
     "start": "node server.js"
   },

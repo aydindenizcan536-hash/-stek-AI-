@@ -3,23 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080a0e">
-  <meta name="description" content="İstek AI — öğrenmek için sade bir yardımcı.">
-  <title>İstek AI — Öğrenmeye hazır mısın?</title>
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="theme-color" content="#080d15">
+  <meta name="description" content="İstek AI, İstek öğrencileri için konu anlatımı, özet, sunum ve zihin haritası hazırlayan eğitim yardımcısıdır.">
+  <meta property="og:title" content="İstek AI · Öğrenci öğrenme alanı">
+  <meta property="og:description" content="Sor, keşfet, konuları adım adım öğren.">
+  <meta property="og:type" content="website">
+  <meta name="robots" content="index,follow">
+  <title>İstek AI · Öğrenci öğrenme alanı</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modern.css">
 </head>
 <body>
-  <div class="app-shell" id="appShell">
+  <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="bolt-mark">ϟ</span><span>İstek <b>AI</b></span></div>
+      <div class="auth-mascot" aria-hidden="true"><svg viewBox="0 0 88 88"><rect x="17" y="20" width="54" height="48" rx="17"/><path d="M44 9v11M34 42h.5M54 42h.5M35 54q9 8 18 0"/><circle cx="44" cy="14" r="4"/><path d="m47 25-9 15h10l-7 12"/></svg></div>
+      <p class="auth-eyebrow">ÖĞRENME ALANIN</p>
+      <h1 id="authTitle">Hesabına giriş yap</h1>
+      <p class="auth-copy">İstek AI'ya okul hesabınla katıl. Öğretmenlerin yalnızca giriş zamanını görür.</p>
+      <form id="authForm" class="auth-form">
+        <label for="authEmail">Okul e-postası</label>
+        <input id="authEmail" type="email" autocomplete="username" placeholder="ad.soyad@istek.k12.tr" required>
+        <label for="authPassword">Şifre</label>
+        <input id="authPassword" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="En az 10 karakter" required>
+        <button class="auth-submit" id="authSubmit" type="submit">Giriş yap <span>→</span></button>
+        <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+      </form>
+      <button class="auth-switch" id="authSwitch" type="button">İlk kez mi? Öğrenci hesabı oluştur</button>
+      <p class="auth-privacy">Şifren İstek AI yöneticileri tarafından görüntülenemez. Öğretmenler şifreni göremez.</p>
+    </div>
+  </section>
+  <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="İstek AI ana sayfa" data-page="home">
-        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-mark" aria-hidden="true">ϟ</span>
         <span>istek<span class="brand-light">ai</span></span>
       </a>
       <div class="side-label">ÇALIŞMA ALANI</div>
       <nav class="side-nav" aria-label="Ana menü">
         <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Yeni çalışma</span></button>
         <button class="nav-item" data-page="library"><span class="nav-icon">▤</span><span>Çalışmalarım</span><span class="nav-count" id="libraryCount">0</span></button>
-        <a class="nav-item" href="/ogretmen.html"><span class="nav-icon">♧</span><span>Öğretmen alanı</span><span class="nav-dot"></span></a>
       </nav>
       <div class="side-label side-label-tools">HIZLI BAŞLANGIÇ</div>
       <div class="quick-list">
@@ -29,11 +53,12 @@
         <button class="quick-link" data-mode="mindmap"><span class="quick-emoji green">⌘</span>Zihin haritası</button>
       </div>
       <div class="sidebar-spacer"></div>
-      <div class="privacy-mini"><span class="privacy-icon">◇</span><span>Güvenli öğrenme alanı<br><small>Özel çalışmaların sana ait.</small></span></div>
+      <div class="privacy-mini"><span class="privacy-icon">◇</span><span>Güvenli öğrenme alanı<br><small>Giriş zamanın kaydedilir.</small></span></div>
       <button class="nav-item settings-link" data-page="settings"><span class="nav-icon">⚙</span><span>Ayarlar</span></button>
       <div class="account-row">
-        <div class="avatar" id="sideAvatar">A</div>
-        <div class="account-copy"><strong id="sideName">Aydın</strong><span>Öğrenci hesabı · önizleme</span></div>
+        <div class="avatar" id="sideAvatar">Ö</div>
+        <div class="account-copy"><strong id="sideName">Öğrenci</strong><span>Öğrenci hesabı</span></div>
+        <button class="logout-button" id="logoutButton" type="button">Çıkış</button>
         <button class="more-button" data-page="settings" aria-label="Ayarları aç">···</button>
       </div>
     </aside>
@@ -42,9 +67,9 @@
       <header class="topbar">
         <div class="crumb"><span class="crumb-muted">Çalışma alanı</span><span class="crumb-sep">/</span><span id="pageCrumb">Yeni çalışma</span></div>
         <div class="top-actions">
-          <span class="demo-pill"><i></i> Önizleme modu</span>
+          <span class="demo-pill"><i></i> Öğrenci alanı</span>
           <button class="icon-button" data-page="settings" aria-label="Ayarlar">⚙</button>
-          <button class="avatar avatar-small" id="topAvatar" data-page="settings" aria-label="Profil ayarları">A</button>
+          <button class="avatar avatar-small" id="topAvatar" data-page="settings" aria-label="Profil ayarları">Ö</button>
         </div>
       </header>
 
@@ -52,10 +77,10 @@
         <div class="welcome-row">
           <div>
             <div class="eyebrow"><span class="sparkle">✦</span> MERAK ET, ÖĞREN, ÜRET</div>
-            <h1>Selam <span id="welcomeName">Aydın</span>,<br><span class="muted-heading">bugün ne keşfedelim?</span></h1>
+            <h1>Selam <span id="welcomeName">Öğrenci</span>,<br><span class="muted-heading">bugün ne keşfedelim?</span></h1>
             <p class="welcome-copy">Aklındaki soruyu yaz. Birlikte adım adım anlayalım.</p>
           </div>
-          <div class="today-card"><div class="today-sun">✦</div><div><span>Bugünün hatırlatması</span><strong>Her soru, öğrenmenin<br>güzel bir başlangıcıdır.</strong></div></div>
+          <div class="today-card"><div class="today-sun bot-face" aria-hidden="true"><svg viewBox="0 0 88 88"><rect x="17" y="20" width="54" height="48" rx="17"/><path d="M44 9v11M34 42h.5M54 42h.5M35 54q9 8 18 0"/><circle cx="44" cy="14" r="4"/><path d="m47 25-9 15h10l-7 12"/></svg></div><div><span>Bugünün hatırlatması</span><strong>Her soru, öğrenmenin<br>güzel bir başlangıcıdır.</strong></div></div>
         </div>
 
         <div class="workspace-grid">
@@ -85,7 +110,7 @@
             </div>
 
             <div class="result-card" id="resultCard" hidden>
-              <div class="result-top"><div><span class="section-kicker" id="resultKicker">YENİ ÇALIŞMA</span><h2 id="resultTitle">Çalışman hazır</h2></div><div class="result-actions"><button class="text-button" id="shareButton">↗ Öğretmenimle paylaş</button><button class="icon-button subtle" id="downloadButton" title="İndir">↓</button></div></div>
+              <div class="result-top"><div><span class="section-kicker" id="resultKicker">YENİ ÇALIŞMA</span><h2 id="resultTitle">Çalışman hazır</h2></div><div class="result-actions"><span class="result-visibility">● Öğretmenler giriş saatini görür</span><button class="icon-button subtle" id="downloadButton" title="İndir">↓</button></div></div>
               <div class="result-content" id="resultContent"></div>
               <div class="result-footer" id="resultFooter"><span>✦ Adım adım öğrenmeye devam et.</span><button class="text-button" id="pdfButton">PDF olarak yazdır ↗</button></div>
             </div>
@@ -113,22 +138,14 @@
         <div class="library-grid" id="libraryGrid"></div>
       </section>
 
-      <section class="page-view alternate-page" id="teacherPage" hidden>
-        <div class="teacher-banner"><div><div class="eyebrow">ÖĞRETMEN ALANI · ÖRNEK GÖRÜNÜM</div><h1>Paylaşılan çalışmalar</h1><p>Öğretmen, yalnızca öğrencinin paylaşmayı seçtiği çalışmaları görebilir.</p></div><div class="teacher-mark">▤</div></div>
-        <div class="privacy-banner"><span>◇</span><p><strong>Gizlilik açık.</strong> Özel sohbetler ve taslaklar görünmez. Buradaki öğrenci paylaşımları yalnızca bu tarayıcıdaki önizlemeye aittir; gerçek okul hesabı veya ortak veritabanı bağlı değildir.</p></div>
-        <div class="teacher-metrics"><div><span>PAYLAŞILAN ÇALIŞMA</span><strong id="sharedCount">0</strong></div><div><span>GÖRÜNÜRLÜK</span><strong>Öğrenci seçimi</strong></div><div><span>ÖRNEK DURUM</span><strong>Önizleme</strong></div></div>
-        <div class="section-heading teacher-list-heading"><div><span class="section-kicker">ÖĞRENCİLERİN SEÇTİĞİ</span><h2>Paylaşılanlar</h2></div><span class="section-hint">Özel sohbetler görüntülenmez</span></div>
-        <div class="shared-list" id="sharedList"></div>
-      </section>
-
       <section class="page-view alternate-page" id="settingsPage" hidden>
         <div class="page-title-row"><div><div class="eyebrow">SANA GÖRE DÜZENLE</div><h1>Ayarlar</h1><p>Görünümünü kişiselleştir. Fotoğrafların bu tarayıcıda kalır.</p></div></div>
         <div class="settings-layout">
           <div class="settings-main">
-            <div class="settings-card"><div class="settings-heading"><div><h2>Profil</h2><p>Bu önizleme hesabı cihazında kalır.</p></div><div class="avatar profile-preview" id="profilePreview">A</div></div>
-              <label class="field-label" for="profileEmail">Okul e-postası</label><input class="field-input" id="profileEmail" type="email" placeholder="ad.soyad@istek.k12.tr" autocomplete="off">
-              <div class="field-help">İlk iki bölüm görünen ad olarak kullanılır. E-posta kaydedilmez ve Groq'a gönderilmez.</div>
-              <div class="profile-name-preview">Görünen ad <strong id="namePreview">Aydın</strong></div>
+            <div class="settings-card"><div class="settings-heading"><div><h2>Profil</h2><p>Profil görünümün bu cihazda saklanır.</p></div><div class="avatar profile-preview" id="profilePreview">Ö</div></div>
+              <label class="field-label" for="profileEmail">Okul e-postası</label><input class="field-input" id="profileEmail" type="email" autocomplete="off" readonly>
+              <div class="field-help">Adın okul e-postandaki ilk iki bölümden gösterilir. E-posta yalnızca hesap ve öğretmen giriş görünümü için kullanılır.</div>
+              <div class="profile-name-preview">Görünen ad <strong id="namePreview">Öğrenci</strong></div>
               <div class="upload-row"><label class="upload-button" for="avatarInput">＋ Profil fotoğrafı seç</label><input type="file" id="avatarInput" accept="image/*" hidden><button class="text-button danger-text" id="removeAvatar">Fotoğrafı kaldır</button></div>
             </div>
             <div class="settings-card"><div class="settings-heading"><div><h2>Görünüm</h2><p>Okuma alanını kendine göre seç.</p></div><span class="settings-icon">◐</span></div>
@@ -136,19 +153,22 @@
               <div class="option-label background-label">Arka plan resmi</div><div class="background-actions"><label class="upload-button" for="backgroundInput">＋ Resim seç</label><input type="file" id="backgroundInput" accept="image/*" hidden><button class="text-button danger-text" id="removeBackground">Arka planı kaldır</button></div>
               <div class="field-help">Resim yalnızca cihazındaki tarayıcıda saklanır. Varsayılan arka plan siyahtır.</div>
             </div>
-            <div class="settings-card settings-privacy"><div class="settings-heading"><div><h2>Gizlilik ve AI</h2><p>Önizleme sınırlamaları</p></div><span class="privacy-icon large">◇</span></div>
+            <div class="settings-card settings-privacy"><div class="settings-heading"><div><h2>Gizlilik ve AI</h2><p>Hesap ve içerik bilgileri</p></div><span class="privacy-icon large">◇</span></div>
               <div class="privacy-item"><span>01</span><p>Groq API anahtarı yalnızca sunucuda tutulur. Tarayıcı koduna veya GitHub deposuna eklenmez.</p></div>
-              <div class="privacy-item"><span>02</span><p>Öğretmen alanında yalnızca öğrencinin paylaşmayı seçtiği içerik görünür. Otomatik etkinlik takibi yoktur.</p></div>
-              <div class="privacy-item"><span>03</span><p>Bu proje önizlemesinde gerçek okul girişi veya ortak veri deposu bulunmaz.</p></div>
+              <div class="privacy-item"><span>02</span><p>Öğretmen portalı öğrenci okul e-postasını ve son giriş zamanını gösterir. Şifre, sohbet ve oluşturulan içerikler öğretmen paneline aktarılmaz.</p></div>
+              <div class="privacy-item"><span>03</span><p>Hesabını kapattığında oturumun sonlanır. Fotoğraf ve görünüm ayarların bu cihazda saklanır.</p></div>
             </div>
           </div>
           <aside class="settings-side"><div class="side-info-card"><span>✦</span><h3>Öğrenme sana özel.</h3><p>Görünüşünü istediğin zaman değiştirebilirsin. Profil ve tema ayarları bu cihazın tarayıcısında saklanır.</p></div><div class="side-info-card soft-card"><span>☼</span><h3>Merak etmeye devam et.</h3><p>Güzel sorular, yeni keşiflerin kapısını açar.</p></div></aside>
         </div>
       </section>
 
-      <footer class="app-footer"><span>istek<span class="brand-light">ai</span> <i>·</i> Öğrenmek için yanında.</span><span>Önizleme sürümü <i>·</i> Groq ile desteklenir</span></footer>
+      <footer class="app-footer"><span>İstek AI <i>·</i> Öğrenmek için yanında.</span><span>Groq ile desteklenir</span></footer>
     </main>
   </div>
-  <script src="/app.js" defer></script>
+  <script src="config.js" defer></script>
+  <script>window.ISTEK_EXPECTED_ROLE='student';</script>
+  <script src="auth.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

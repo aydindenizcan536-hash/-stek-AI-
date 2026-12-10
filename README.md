@@ -1,31 +1,46 @@
 # İstek AI
 
-İstek okulları öğrencileri için sade bir öğrenme alanı önizlemesi. Öğrenciye konu anlatımı, kısa özet, sunum taslağı, zihin haritası ve indirilebilir vektör çizim taslağı sunar. Öğrenci ders görseli ekleyerek Groq'un görsel anlama modelinden yardım alabilir.
+İstek AI iki ayrı web uygulamasıdır: öğrenciler için öğrenme alanı ve yetkili öğretmenler için giriş kayıtları portalı. İki uygulama aynı API sunucusuna bağlanabilir, ancak ekranları ve dağıtımları ayrıdır.
 
-## Çalıştırma
+## Uygulamalar
 
-- Node.js 20 veya daha yenisini kur.
-- Bu klasördeki .env.example dosyasını .env olarak kopyala.
-- Groq API anahtarını .env içindeki GROQ_API_KEY değerine yaz. Anahtarı bu depoya ekleme.
-- npm start çalıştır.
-- Tarayıcıda http://127.0.0.1:4173 adresini aç.
+- Öğrenci sitesi: `student-site/`
+- Öğretmen sitesi: `teacher-site/`
+- Ortak Node.js API: `server.js`
 
-Sunucu .env dosyasını git dışında tutar ve Groq API anahtarını tarayıcıya göndermez. İstemci yalnızca aynı sunucudaki /api/generate uç noktasına istek yollar.
+Yerel sunucu `/` adresini `/student/` sayfasına yönlendirir. Öğretmen alanı `/teacher/` adresindedir. Her iki klasör de kendi kök alan adı olarak ayrı bir statik siteye dağıtılabilir. Ayrı dağıtımda ilgili klasörün `config.js` değerini ortak API adresine ayarla. İki siteyi aynı ana alan adının alt alan adları olarak yayımlamak (ör. öğrenci ve öğretmen alt alan adları) oturum çerezleri için uygundur.
 
-## Özellikler
+## Yerel çalıştırma
 
-- Koyu, açık ve siyah beyaz görünüm.
-- Profil fotoğrafı ve arka plan resmi seçimi. Dosyalar yalnızca açık tarayıcıda ve bu cihazın yerel depolamasında tutulur.
-- Okul e-postasının ad.soyad biçimindeki ilk iki bölümünden ekranda görünen ad. E-posta değeri saklanmaz ve Groq'a gönderilmez.
-- Sunum HTML dosyası, metin özeti ve zihin haritası indirme; sonuç kartını yazdırarak PDF'e dönüştürme.
-- Öğrenci bir çalışmayı kendi isteğiyle paylaşırsa aynı tarayıcıdaki örnek öğretmen alanında gösterme.
-- Ayrı bir öğretmen portalı adresi: /ogretmen.html. Portal yalnızca öğrencinin paylaşmayı seçtiği çalışmaları gösterir.
-- Ders görseliyle soru sorma. Görsel dosyası en fazla 5 MB'dır ve yalnızca Groq isteğine eklenir.
+1. Node.js 20 veya daha yenisini kur.
+2. `.env.example` dosyasını `.env` adıyla kopyala.
+3. Groq anahtarını yalnızca yerel `.env` dosyasına veya barındırma sağlayıcısının gizli anahtarlar bölümüne yaz.
+4. `npm start` komutunu çalıştır.
+5. `http://127.0.0.1:4173/student/` ve `http://127.0.0.1:4173/teacher/` adreslerini aç.
 
-## Önizleme sınırları
+`.env` ve öğrenci hesap kayıtları `data/` klasöründe tutulur; ikisi de Git'e eklenmemelidir. `.env.example` yalnızca örnek/boş değerler içindir. Groq anahtarını HTML, JavaScript, GitHub veya öğrencilere gönderilen bir dosyaya koyma.
 
-Bu sürümde gerçek okul girişi, sınıf yönetimi, bulut veritabanı veya farklı cihazlar arasında öğretmen-öğrenci eşleştirmesi yoktur. Ayrı öğretmen portalı yalnızca öğrencinin seçtiği paylaşımları aynı tarayıcıda gösteren bir örnektir. Özel sohbet geçmişi öğretmen alanına aktarılmaz.
+## Ayarlar
 
-Groq görsel girdilerini anlayabilir, ancak bu proje gerçekçi fotoğraf üretmez. “Konu görseli” aracı indirilebilir bir SVG çizim taslağı oluşturur. Gerçek fotoğraf üretmek için ayrıca bir görsel üretim sağlayıcısı ve sunucu bağlantısı gerekir.
+- `GROQ_API_KEY`: Groq anahtarı (sunucuda gizli tutulur).
+- `GROQ_MODEL`: kullanılacak Groq modeli.
+- `PORT`: sunucu portu.
+- `TEACHER_EMAILS`: öğretmen portalına giriş açabilecek okul e-postaları, virgülle ayrılmış.
+- `APP_ORIGINS`: ayrı sitelerin tam adresleri, virgülle ayrılmış; ör. `https://ogrenci.ornek.edu,https://ogretmen.ornek.edu`.
+- `COOKIE_DOMAIN`: yalnızca iki site aynı ana alan adını paylaşıyorsa ortak çerez alanı.
 
-GitHub Pages yalnızca statik dosyaları barındırır; Groq anahtarının sunucuda kalması için Node sunucusunu ayrıca dağıtmak gerekir. Bu depodaki örnek tek başına gerçek öğrenci hesabı veya canlı okul servisi olarak kullanıma hazır değildir.
+Ayrı alan adlarıyla dağıtırken hem öğrenci hem öğretmen klasöründeki `config.js` dosyasına API adresini yaz. API sunucusunda `APP_ORIGINS`, öğretmen e-posta listesi ve HTTPS ayarlarını belirle. Ayrı siteler farklı kök alan adlarındaysa tarayıcılar ortak oturum çerezini engelleyebilir; yayından önce aynı ana alan adı altındaki alt alan adları kullan.
+
+## Gizlilik ve hesap güvenliği
+
+Öğretmen API'si yalnızca öğrenci okul e-postasını ve giriş zamanlarını/temel giriş sayısını döndürür. Şifre özeti API yanıtına eklenmez; sorular, görseller, sohbetler ve üretilen öğrenci içerikleri öğretmen portalına gönderilmez. AI üretim API'si öğrenci oturumu ister. Çalışma geçmişi ve profil fotoğrafı öğrencinin kendi tarayıcısında kalır.
+
+Yerel geliştirmede okul uzantılı e-posta ile hesap oluşturma kullanılabilir. Bu yalnızca e-posta biçimini kontrol eder; hesabın gerçekten o öğrenciye ait olduğunu kanıtlamaz. Sunucu `NODE_ENV=production` iken yeni hesap oluşturmayı kapatır. Gerçek öğrenciler için açmadan önce okulun onayladığı SSO/e-posta doğrulaması ve kalıcı, erişim denetimli bir veritabanı bağlanmalıdır. Öğretmen e-posta listesini yalnızca yetkili okul yöneticisi belirlemelidir. Bu kontroller olmadan siteyi gerçek öğrenci hesaplarıyla herkese açma.
+
+## Üretilebilen içerikler
+
+Konu anlatımı, özet, sunum taslağı, zihin haritası ve SVG çizim taslağı üretilebilir. Özet/sunum/zihin haritası PDF'si tarayıcının yazdırma penceresinden PDF olarak kaydedilebilir. Groq metin/görsel anlama sağlar; tek başına gerçek fotoğraf dosyası üretmez. Bu nedenle görsel aracı gerçek fotoğraf değil indirilebilir çizim taslağı oluşturur.
+
+## Google'da bulunma
+
+Öğrenci sayfasında arama motoru başlığı/açıklaması ve robots ayarı bulunur; öğretmen portalı arama sonuçlarından özellikle gizlenmiştir. Google'da görünmesi için öğrenci sitesinin herkese açık bir HTTPS alan adına dağıtılması, alan adının Google Search Console'da doğrulanması ve taranabilir olması gerekir. Google indeksleme ve sonuçta görünme süresini garanti etmez. Alan adı belli olunca o alan adına uygun sitemap/canonical ayarları eklenebilir.
